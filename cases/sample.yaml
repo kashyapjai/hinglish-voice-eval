@@ -1,5 +1,5 @@
-# Sample cases based on the kind of utterances I saw in Hinglish
-# sales/support calls. Add your own cases in the same format.
+# Sample cases modelled on common Hinglish sales/support conversations.
+# Add your own cases in the same format.
 #
 # Fields:
 #   id                unique name for the case

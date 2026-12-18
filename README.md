@@ -7,21 +7,21 @@ failed. It works on transcripts, not audio.
 
 ## Why I built this
 
-I built a WhatsApp AI sales assistant that talks to leads in English and
-Hinglish over voice (Sarvam for the voice layer), mostly lead qualification:
-price poochna, callback schedule karna, demo book karna. I also built mock
-interviews on Gemini Live. In both, the failures I kept seeing were not
-"the model is dumb" failures. They were specific ones:
+I built a WhatsApp AI sales assistant on Gemini that qualifies leads in
+English and Hinglish (price poochna, callback schedule karna, demo book
+karna), and AI mock interviews on Gemini Live with Hindi and Indian-English
+voices. Agents like these mostly fail in Hinglish in specific, checkable
+ways rather than "the model is dumb" ways:
 
 - Caller says "50 hazaar ka loan EMI par milega kya" and the agent misses
   the amount, or reads it as 50.
 - Caller mixes scripts mid-sentence — "मुझे EMI पर phone लेना है" — and the
-  agent replies in full English, which sounds wrong on a sales call.
+  agent replies in full English, which reads wrong to the lead.
 - Caller gives a phone number and a callback date ("kal callback kar do"),
   and one of the two never makes it into the CRM fields.
 
 I wanted a way to check these things after every prompt or model change
-without listening to calls one by one. This is that check. It is deliberately
+without reading transcripts one by one. This is that check. It is deliberately
 simple: rule-based scoring, no LLM judge, no API key needed to try it.
 
 ## Quickstart
@@ -66,8 +66,8 @@ replace with your own cases.
 
 Add `--json report.json` to also write a JSON report. The exit code is `0`
 when everything passes and `1` when it doesn't, so it can sit in CI as-is.
-`--min-pass-rate 0.9` relaxes that to 90% if your real agent isn't perfect
-yet (mine wasn't).
+`--min-pass-rate 0.9` relaxes that to 90% while your real agent isn't
+perfect yet.
 
 ## Writing cases
 
@@ -136,7 +136,9 @@ is a weighted summary so you can still see partial progress.
 Language detection is a word list plus script check: Devanagari only is
 `hindi`, Devanagari + Latin or Roman Hindi words is `hinglish`, otherwise
 `english`. Code-switched means Devanagari + Latin in one sentence, or Roman
-Hindi mixed with English words — the two patterns I actually saw on calls.
+Hindi mixed with English words. Roman Hindi words that are also English
+(`to`, `do`, `main`, `per`) only count when a clearly Hindi word is in the
+same text, so "Price per month?" stays English.
 
 ## Limitations
 
@@ -149,15 +151,16 @@ Being honest about what this is not:
   normalization). There's no LLM judge and no semantic similarity, so a
   correct-but-differently-worded intent label fails. Keep your intent names
   consistent.
-- **Small sample set.** 15 cases that I wrote from the kinds of calls I
-  worked on. It's a starting format, not a benchmark. Your real cases should
-  come from your own call logs, especially the failures.
+- **Small sample set.** 15 cases I wrote by hand. It's a starting format,
+  not a benchmark. Your real cases should come from your own transcripts,
+  especially the failures.
 - **Language detection is crude.** A short reply with no Hindi words in it
   will read as English even if a human would call it Hinglish. It catches
   the obvious fallback-to-English problem, not subtle register issues.
 - **Single turn.** Each case is one utterance and one reply. Multi-turn
   behaviour (does it remember the number from two turns ago?) isn't covered.
-- **The mock agent is a toy.** Keyword matching and canned replies. It
+- **The mock agent is a toy.** Keyword matching and canned replies, with no
+  negation handling ("price mat batao" still reads as a price question). It
   exists so the harness runs end to end with no setup, nothing more.
 
 ## Development
@@ -168,7 +171,7 @@ python -m pytest -q
 ```
 
 The only runtime dependency is PyYAML. CI (GitHub Actions) runs the tests
-and the sample cases on Python 3.10–3.12.
+and the sample cases on Python 3.10–3.13.
 
 ## License
 

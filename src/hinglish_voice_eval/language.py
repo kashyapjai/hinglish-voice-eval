@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-# Common Roman-script Hindi words as they show up in sales/support calls.
+# Common Roman-script Hindi words as they show up in sales/support conversations.
 ROMAN_HINDI = {
     "aap", "aapka", "aapki", "aapko", "aaj", "abhi", "accha", "acha",
     "aur", "batao", "bataiye", "bhai", "bol", "bhi", "bhej", "bhejo",
@@ -25,7 +25,13 @@ ROMAN_HINDI = {
     "to", "wala", "wali", "wapas", "woh", "yeh", "ye", "zaroor", "zyada",
 }
 
-# English words that commonly appear mixed into Hinglish calls.
+# Roman Hindi words that are also everyday English words ("to", "do", "main",
+# "per", ...). On their own they say nothing, so they only count once an
+# unambiguous Hindi word is present. Without this, "Please send it to me"
+# and "Price per month?" were detected as Hinglish.
+AMBIGUOUS_WITH_ENGLISH = {"de", "din", "do", "main", "mere", "par", "per", "to"}
+
+# English words that commonly appear mixed into Hinglish conversations.
 ENGLISH_WORDS = {
     "a", "about", "agent", "amount", "and", "any", "available", "back",
     "bank", "book", "booking", "buy", "call", "callback", "can", "card",
@@ -58,7 +64,11 @@ def has_latin(text: str) -> bool:
 
 
 def roman_hindi_count(text: str) -> int:
-    return sum(1 for w in _words(text) if w in ROMAN_HINDI)
+    """Count Roman Hindi words; English look-alikes count only alongside real Hindi."""
+    hindi = [w for w in _words(text) if w in ROMAN_HINDI]
+    if not any(w not in AMBIGUOUS_WITH_ENGLISH for w in hindi):
+        return 0
+    return len(hindi)
 
 
 def english_count(text: str) -> int:
@@ -90,7 +100,7 @@ def detect_language(text: str) -> str:
 def is_code_switched(text: str) -> bool:
     """True when the utterance mixes languages or scripts.
 
-    Covers the two patterns I see in real calls: Devanagari + Latin in the
+    Covers the two common patterns: Devanagari + Latin in the
     same sentence, and Roman Hindi mixed with English words.
     """
     if has_devanagari(text) and has_latin(text):

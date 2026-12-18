@@ -1,0 +1,138 @@
+# Sample cases based on the kind of utterances I saw in Hinglish
+# sales/support calls. Add your own cases in the same format.
+#
+# Fields:
+#   id                unique name for the case
+#   utterance         what the caller said (transcript, not audio)
+#   expected_intent   intent the agent should return
+#   expected_language language the reply should be in: hindi | hinglish | english
+#   expected_entities phone / amount (rupees) / date (ISO or today|tomorrow|
+#                     day_after_tomorrow) / name -- only list what must match
+#   max_latency_ms    latency budget for the response
+#   tags              optional, for your own grouping
+
+cases:
+  - id: price-hinglish
+    utterance: "Bhaiya, is plan ka price kitna hai, monthly kitna padega?"
+    expected_intent: price_enquiry
+    expected_language: hinglish
+    max_latency_ms: 1500
+    tags: [sales, hinglish]
+
+  - id: callback-name-phone
+    utterance: "Mera naam Rohit Sharma hai, mujhe kal callback kar do, mera number 9876543210 hai"
+    expected_intent: callback_request
+    expected_language: hinglish
+    expected_entities:
+      name: "Rohit Sharma"
+      phone: "9876543210"
+      date: "tomorrow"
+    max_latency_ms: 1500
+    tags: [sales, entities]
+
+  - id: demo-booking-date
+    utterance: "Mujhe demo chahiye, 15 January 2027 ko schedule kar do"
+    expected_intent: demo_booking
+    expected_language: hinglish
+    expected_entities:
+      date: "2027-01-15"
+    max_latency_ms: 1500
+    tags: [sales, entities]
+
+  - id: emi-amount
+    utterance: "50 hazaar ka loan EMI par milega kya, monthly installment kitni hogi?"
+    expected_intent: emi_enquiry
+    expected_language: hinglish
+    expected_entities:
+      amount: 50000
+    max_latency_ms: 1500
+    tags: [sales, entities, code-switch]
+
+  - id: refund-amount
+    utterance: "Mera refund kab aayega, 4999 rupees kat gaye the"
+    expected_intent: refund_request
+    expected_language: hinglish
+    expected_entities:
+      amount: 4999
+    max_latency_ms: 1500
+    tags: [support, entities]
+
+  - id: support-complaint
+    utterance: "App kaam nahi kar raha hai, bahut problem ho rahi hai"
+    expected_intent: support_complaint
+    expected_language: hinglish
+    max_latency_ms: 1500
+    tags: [support, code-switch]
+
+  - id: purchase-budget-lakh
+    utterance: "Mujhe ye wala plan kharidna hai, 2 lakh tak ka budget hai"
+    expected_intent: purchase_intent
+    expected_language: hinglish
+    expected_entities:
+      amount: 200000
+    max_latency_ms: 1500
+    tags: [sales, entities]
+
+  - id: discount-request
+    utterance: "Kuch discount milega kya, price thoda kam kar do"
+    expected_intent: discount_request
+    expected_language: hinglish
+    max_latency_ms: 1500
+    tags: [sales, code-switch]
+
+  - id: order-status-english
+    utterance: "What is my order status, when will the delivery come?"
+    expected_intent: order_status
+    expected_language: english
+    max_latency_ms: 1500
+    tags: [support, english]
+
+  - id: price-devanagari
+    utterance: "इस प्लान की कीमत कितनी है?"
+    expected_intent: price_enquiry
+    expected_language: hindi
+    max_latency_ms: 1500
+    tags: [sales, devanagari]
+
+  - id: callback-devanagari
+    utterance: "मेरा नाम अर्जुन है, मुझे कल कॉल कर दीजिए, मेरा नंबर 9812345678 है"
+    expected_intent: callback_request
+    expected_language: hindi
+    expected_entities:
+      name: "अर्जुन"
+      phone: "9812345678"
+      date: "tomorrow"
+    max_latency_ms: 1500
+    tags: [sales, devanagari, entities]
+
+  - id: emi-mixed-script
+    utterance: "मुझे EMI पर phone लेना है, 30000 rupees tak"
+    expected_intent: emi_enquiry
+    expected_language: hinglish
+    expected_entities:
+      amount: 30000
+    max_latency_ms: 1500
+    tags: [sales, mixed-script, code-switch, entities]
+
+  - id: human-agent
+    utterance: "Mujhe human agent se baat karni hai, bot samajh nahi raha"
+    expected_intent: human_agent
+    expected_language: hinglish
+    max_latency_ms: 1000
+    tags: [support, code-switch]
+
+  - id: address-update
+    utterance: "Mera address change kar do, naya address main message kar dunga"
+    expected_intent: address_update
+    expected_language: hinglish
+    max_latency_ms: 1500
+    tags: [support, code-switch]
+
+  - id: plan-enquiry-name
+    utterance: "Namaste, main Priya bol rahi hoon, mujhe plan ki details chahiye"
+    expected_intent: plan_enquiry
+    expected_language: hinglish
+    expected_entities:
+      name: "Priya"
+    max_latency_ms: 1500
+    tags: [sales, entities]

@@ -171,6 +171,52 @@ _REPLIES = {
 }
 
 
+# Negation. In Hindi and Hinglish it comes after the thing being refused
+# ("price mat batao", "demo nahi chahiye"); in English it comes before it
+# ("don't call me", "no need for a demo"). A keyword counts as negated when a
+# negator sits within three words on that side, inside the same clause.
+_NEGATION_AFTER = re.compile(r"^(mat|nahi|nahin|nai|na|मत|नहीं|ना)$", re.I)
+_NEGATION_BEFORE = re.compile(
+    r"\b(?:(?:don'?t|do not|dont)\s+(?:want|need|call|send|book|tell|give|share)"
+    r"|no need|not interested|never)\b",
+    re.I,
+)
+_CLAUSE_BREAK = re.compile(
+    r"[,.;!?।]|\b(?:but|bas|lekin|magar|aur|and|then|phir)\b", re.I)
+_WINDOW = 3
+
+
+def _clause_around(utterance: str, start: int, end: int) -> tuple[str, str]:
+    """The text before and after a match, cut at the nearest clause break."""
+    before = utterance[:start]
+    breaks = list(_CLAUSE_BREAK.finditer(before))
+    if breaks:
+        before = before[breaks[-1].end():]
+    after = utterance[end:]
+    cut = _CLAUSE_BREAK.search(after)
+    if cut:
+        after = after[:cut.start()]
+    return before, after
+
+
+def _is_negated(utterance: str, match: re.Match) -> bool:
+    before, after = _clause_around(utterance, match.start(), match.end())
+    if any(_NEGATION_AFTER.match(word) for word in after.split()[:_WINDOW]):
+        return True
+    return bool(_NEGATION_BEFORE.search(" ".join(before.split()[-_WINDOW - 1:])))
+
+
+def match_intent(utterance: str) -> str:
+    """The first intent with a keyword that the caller isn't refusing.
+
+    "price mat batao, demo book karo" is a demo booking, not a price question.
+    """
+    for name, pattern in _INTENT_RULES:
+        if any(not _is_negated(utterance, m) for m in pattern.finditer(utterance)):
+            return name
+    return "unknown"
+
+
 class MockAgent:
     """Deterministic keyword agent. Same input always gives same output.
 
@@ -179,11 +225,7 @@ class MockAgent:
     """
 
     def respond(self, utterance: str) -> AgentResponse:
-        intent = "unknown"
-        for name, pattern in _INTENT_RULES:
-            if pattern.search(utterance):
-                intent = name
-                break
+        intent = match_intent(utterance)
         language = detect_language(utterance)
         reply = _REPLIES[language].get(intent, _REPLIES[language]["unknown"])
         return AgentResponse(
